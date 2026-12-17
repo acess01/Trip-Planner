@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Organizador de Roteiro Turístico</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root{--bg:#f3f6f8;--surface:#fff;--alt:#f8fafc;--primary:#0f766e;--primary-h:#0d5e58;--primary-l:#ccfbf1;--accent:#ea580c;--accent-h:#c2410c;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--danger:#dc2626;--danger-l:#fee2e2;--r:14px}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{max-width:100%;overflow-x:hidden}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.5;padding-bottom:3rem}
+    h1,h2,h3,h4{font-family:'Plus Jakarta Sans',sans-serif}
+    .ic{width:1em;height:1em;flex-shrink:0;display:inline-block;vertical-align:-.14em}
+    .topbar{background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:40;padding:.7rem 1rem}
+    .topbar-in{max-width:1160px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem}
+    .brand{display:flex;align-items:center;gap:.55rem;font-weight:800;font-size:1.08rem;color:var(--primary)}
+    .brand-ic{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--primary),#14b8a6);color:#fff;display:grid;place-items:center}
+    .toolbar{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+    button,.btn{font-family:inherit;font-size:.82rem;font-weight:600;border-radius:10px;padding:.46rem .78rem;cursor:pointer;border:1px solid transparent;display:inline-flex;align-items:center;gap:.36rem;transition:.15s;text-decoration:none}
+    .btn-p{background:var(--primary);color:#fff}.btn-p:hover{background:var(--primary-h)}
+    .btn-a{background:var(--accent);color:#fff}.btn-a:hover{background:var(--accent-h)}
+    .btn-o{background:var(--surface);color:var(--text);border-color:var(--border)}.btn-o:hover{background:var(--alt)}
+    .btn-g{background:transparent;color:var(--muted)}.btn-g:hover{background:var(--alt);color:var(--text)}
+    .btn-d{background:transparent;color:var(--danger)}.btn-d:hover{background:var(--danger-l)}
+    .btn-xs{padding:.26rem .55rem;font-size:.76rem;border-radius:8px}
+    .wrap{max-width:1160px;width:100%;margin:1.3rem auto 0;padding:0 1rem}
+    .hero{background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:0 10px 24px -6px rgba(15,23,42,.09);overflow:hidden;margin-bottom:1.35rem;max-width:100%}
+    .cover{position:relative;height:225px;width:100%;background:linear-gradient(125deg,#0f766e,#0284c7,#ea580c);transition:height .25s;overflow:hidden}
+    body.pres .cover{height:310px}
+    .cover img{width:100%;height:100%;max-width:100%;object-fit:cover;display:block}
+    .shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(15,23,42,.76) 0%,rgba(15,23,42,.15) 60%,rgba(15,23,42,.25) 100%);pointer-events:none}
+    .cover-tools{position:absolute;top:.8rem;right:.8rem;display:flex;flex-wrap:wrap;gap:.4rem;z-index:4}
+    .c-btn{background:rgba(15,23,42,.72);backdrop-filter:blur(6px);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:9px;padding:.38rem .68rem;font-size:.78rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.35rem}
+    .url-box{position:absolute;top:3.2rem;right:.8rem;left:.8rem;max-width:450px;margin-left:auto;background:#fff;padding:.5rem;border-radius:10px;display:none;gap:.4rem;z-index:5}
+    .url-box.open{display:flex}.url-box input{flex:1;min-width:0;border:1px solid var(--border);border-radius:8px;padding:.36rem .6rem;font-size:.84rem}
+    .cover-cap{position:absolute;bottom:1rem;left:1.3rem;right:1.3rem;color:#fff;z-index:2;min-width:0}
+    .chip{display:inline-flex;align-items:center;gap:.35rem;background:rgba(255,255,255,.18);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.28);padding:.22rem .62rem;border-radius:999px;font-size:.75rem;font-weight:600;margin-bottom:.38rem;max-width:100%}
+    .title-in{width:100%;max-width:100%;background:transparent;border:1px dashed transparent;border-radius:8px;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:clamp(1.35rem,3vw,2.05rem);font-weight:800;padding:.1rem .3rem;margin-left:-.3rem;text-shadow:0 2px 10px rgba(0,0,0,.35);outline:none}
+    .title-in:hover,.title-in:focus{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.5)}
+    .hero-meta{padding:1.1rem 1.3rem;display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:1.15rem;max-width:100%}
+    @media(max-width:820px){.hero-meta{grid-template-columns:1fr}}
+    .dates-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem}
+    @media(max-width:460px){.dates-row{grid-template-columns:1fr}}
+    .field{min-width:0}
+    .field label{display:block;font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:.32rem}
+    .in,.ta,.sel{width:100%;max-width:100%;border:1px solid var(--border);background:var(--alt);border-radius:10px;padding:.5rem .7rem;font-family:inherit;font-size:.88rem;color:var(--text);outline:none}
+    .in:focus,.ta:focus,.sel:focus{border-color:var(--primary);background:#fff}
+    .ta{resize:vertical;min-height:60px}
+    .hint{margin-top:.35rem;font-size:.79rem;font-weight:600;color:var(--primary)}
+    .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,295px);gap:1.35rem;align-items:start;max-width:100%}
+    .grid>div{min-width:0}
+    @media(max-width:940px){.grid{grid-template-columns:1fr}}
+    .days-bar-wrap{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin-bottom:.95rem;max-width:100%}
+    .tabs{display:flex;gap:.45rem;overflow-x:auto;padding-bottom:.25rem;align-items:center;flex:1;min-width:0}
+    .tab{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.5rem .88rem;cursor:pointer;white-space:nowrap;text-align:left;color:var(--text);flex-shrink:0}
+    .tab small{display:block;font-size:.72rem;color:var(--muted)}
+    .tab.active{background:var(--primary);border-color:var(--primary);color:#fff}.tab.active small{color:var(--primary-l)}
+    .day-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.15rem;box-shadow:0 2px 8px rgba(15,23,42,.05);margin-bottom:1.2rem;max-width:100%;overflow:hidden}
+    .day-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.65rem;padding-bottom:.9rem;margin-bottom:1rem;border-bottom:1px solid var(--border)}
+    .day-l{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;flex:1;min-width:0}
+    .day-tag{font-weight:800;font-size:.9rem;color:var(--primary)}
+    .day-date{border:1px solid var(--border);background:var(--alt);border-radius:8px;padding:.32rem .58rem;font-family:inherit;font-size:.84rem;color:var(--text);max-width:100%}
+    .timeline{display:flex;flex-direction:column;gap:.8rem}
+    .act{display:grid;grid-template-columns:82px minmax(0,1fr);gap:.9rem;background:var(--alt);border:1px solid var(--border);border-radius:13px;padding:.9rem;cursor:pointer;transition:.15s;max-width:100%;overflow:hidden}
+    .act:hover{background:#fff;border-color:#cbd5e1}.act.done{opacity:.65}.act.done .act-t{text-decoration:line-through}
+    @media(max-width:560px){.act{grid-template-columns:1fr;gap:.5rem}}
+    .t-col{border-right:2px solid var(--primary-l);padding-right:.6rem;display:flex;flex-direction:column;gap:.28rem}
+    @media(max-width:560px){.t-col{flex-direction:row;align-items:center;border-right:none;border-bottom:1px solid var(--border);padding:0 0 .42rem;gap:.5rem}}
+    .t-hr{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:.96rem;color:var(--primary)}
+    .t-cat{font-size:.71rem;font-weight:600;background:#fff;border:1px solid var(--border);padding:.14rem .45rem;border-radius:999px;white-space:nowrap;display:inline-flex;align-items:center;gap:.25rem}
+    .act-b{display:flex;justify-content:space-between;gap:.9rem;align-items:flex-start;min-width:0}
+    @media(max-width:680px){.act-b{flex-direction:column}}
+    .act-m{flex:1;min-width:0;overflow-wrap:anywhere}
+    .act-top{display:flex;align-items:center;gap:.45rem;min-width:0}
+    .act-ck{width:17px;height:17px;accent-color:var(--primary);cursor:pointer;flex-shrink:0}
+    .act-t{font-size:.98rem;font-weight:700;overflow-wrap:anywhere}
+    .act-tip{font-size:.73rem;color:var(--muted);margin-top:.2rem}
+    .act-details{display:none;margin-top:.55rem;padding-top:.55rem;border-top:1px dashed var(--border);overflow-wrap:anywhere}
+    .act.open .act-details{display:block}
+    .act-loc{display:inline-flex;align-items:center;gap:.25rem;font-size:.82rem;color:var(--primary);font-weight:500;text-decoration:none;margin-bottom:.35rem;word-break:break-word}
+    .act-loc:hover{text-decoration:underline}
+    .act-n{font-size:.86rem;color:var(--muted);white-space:pre-line;overflow-wrap:anywhere}
+    .act-btns{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.6rem}
+    .photo{width:144px;height:102px;border-radius:10px;overflow:hidden;border:1px solid var(--border);flex-shrink:0;cursor:zoom-in;position:relative;background:#e2e8f0}
+    @media(max-width:680px){.photo{width:100%;height:170px}}
+    body.pres .photo{width:200px;height:135px}
+    @media(max-width:680px){body.pres .photo{width:100%;height:185px}}
+    .photo img{width:100%;height:100%;object-fit:cover;display:block}
+    .zoom{position:absolute;bottom:6px;right:6px;background:rgba(15,23,42,.75);color:#fff;font-size:.68rem;padding:2px 6px;border-radius:6px;display:inline-flex;align-items:center;gap:.22rem}
+    .side{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.1rem;position:sticky;top:4.2rem;max-width:100%;min-width:0}
+    .side h3{font-size:.96rem;margin-bottom:.8rem;display:flex;align-items:center;gap:.4rem}
+    .stats{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin-bottom:.95rem}
+    .stat{background:var(--alt);border:1px solid var(--border);border-radius:10px;padding:.6rem;text-align:center}
+    .stat strong{display:block;font-family:'Plus Jakarta Sans',sans-serif;font-size:1.25rem;color:var(--primary)}
+    .stat span{font-size:.73rem;color:var(--muted);font-weight:600}
+    .p-head{display:flex;justify-content:space-between;font-size:.77rem;font-weight:600;color:var(--muted);margin-bottom:.28rem}
+    .p-bar{height:8px;background:var(--border);border-radius:999px;overflow:hidden;margin-bottom:.95rem}
+    .p-fill{height:100%;width:0;background:linear-gradient(90deg,var(--primary),#14b8a6);transition:.25s}
+    .d-list{list-style:none;display:flex;flex-direction:column;gap:.38rem}
+    .d-list li{display:flex;justify-content:space-between;align-items:center;gap:.4rem;font-size:.81rem;background:var(--alt);padding:.42rem .6rem;border-radius:8px;cursor:pointer;overflow-wrap:anywhere}
+    .d-list li:hover{background:var(--primary-l)}
+    .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(3px);display:none;place-items:center;padding:1rem;z-index:60}
+    .modal-bg.open{display:grid}
+    .modal{background:var(--surface);border-radius:16px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;padding:1.25rem}
+    .m-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.9rem}
+    .f-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}@media(max-width:500px){.f-grid{grid-template-columns:1fr}}.span2{grid-column:1/-1}
+    .p-box{border:1.5px dashed #cbd5e1;border-radius:10px;padding:.65rem;background:var(--alt)}
+    .p-ctrl{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+    .prev{margin-top:.55rem;position:relative;display:none;border-radius:9px;overflow:hidden;border:1px solid var(--border)}
+    .prev.open{display:block}.prev img{width:100%;max-height:160px;object-fit:cover;display:block}
+    .rm-p{position:absolute;top:6px;right:6px;background:rgba(220,38,38,.9);color:#fff;border:none;border-radius:7px;padding:.22rem .5rem;font-size:.73rem;cursor:pointer}
+    .m-foot{display:flex;justify-content:flex-end;gap:.45rem;margin-top:1rem}
+    .lb{position:fixed;inset:0;background:rgba(15,23,42,.9);display:none;flex-direction:column;align-items:center;justify-content:center;padding:1.2rem;z-index:80;cursor:zoom-out}
+    .lb.open{display:flex}.lb img{max-width:92vw;max-height:78vh;border-radius:12px}.lb p{color:#fff;margin-top:.7rem;font-weight:600;text-align:center}
+    .empty{text-align:center;padding:2rem 1rem;color:var(--muted)}
+    body.pres .edit-only,body.pres .side{display:none!important}
+    body.pres .grid,body.pres .hero-meta{grid-template-columns:1fr}
+    body.pres .in,body.pres .ta,body.pres .day-date{border-color:transparent;background:transparent;padding-left:0;pointer-events:none}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <span class="brand-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span>
+        <span>PLANEJE SUA VIAGEM</span>
+      </div>
+      <div class="toolbar">
+        <button type="button" class="btn btn-a" id="presBtn" onclick="togglePres()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Modo Apresentação</span></button>
+        <button type="button" class="btn btn-o" id="allBtn" onclick="toggleAll()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Ver Todos os Dias</span></button>
+        <button type="button" class="btn btn-o edit-only" onclick="expJSON()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Exportar</span></button>
+        <label class="btn btn-o edit-only" style="margin:0"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Importar</span><input type="file" accept=".json" style="display:none" onchange="impJSON(event)" /></label>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="cover">
+        <img id="coverImg" src="" alt="Capa da viagem" />
+        <div class="shade"></div>
+        <div class="cover-tools edit-only">
+          <label class="c-btn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Foto de Capa</span><input type="file" accept="image/*" style="display:none" onchange="upCover(event)" /></label>
+          <button type="button" class="c-btn" onclick="toggleUrl()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Link</span></button>
+        </div>
+        <div class="url-box edit-only" id="urlBox">
+          <input type="url" id="urlIn" placeholder="Cole o link da foto de capa..." />
+          <button type="button" class="btn btn-p btn-xs" onclick="setUrl()">Aplicar</button>
+        </div>
+        <div class="cover-cap">
+          <div class="chip"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span id="chipTxt">Planejamento</span></div>
+          <input type="text" id="tripTitle" class="title-in" oninput="saveMeta()" placeholder="Nome da viagem..." />
+        </div>
+      </div>
+      <div class="hero-meta">
+        <div class="field">
+          <label>Ida e Volta</label>
+          <div class="dates-row">
+            <div>
+              <label for="startDate" style="font-size:.66rem;margin-bottom:.2rem">Ida</label>
+              <input type="date" id="startDate" class="in" onchange="onDatesChange()" />
+            </div>
+            <div>
+              <label for="endDate" style="font-size:.66rem;margin-bottom:.2rem">Volta</label>
+              <input type="date" id="endDate" class="in" onchange="onDatesChange()" />
+            </div>
+          </div>
+          <div class="hint" id="dateHint">Escolha ida e volta para preencher os dias</div>
+        </div>
+        <div class="field">
+          <label for="tripNotes">Informações Gerais</label>
+          <textarea id="tripNotes" class="ta" oninput="saveMeta()" placeholder="Hospedagem, voos, documentos, dicas do grupo..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid">
+      <div>
+        <div class="days-bar-wrap">
+          <div class="tabs" id="tabs"></div>
+          <button type="button" class="btn btn-p btn-xs edit-only" onclick="addDay()">+ Novo Dia</button>
+        </div>
+        <div id="itinerary"></div>
+      </div>
+      <aside class="side">
+        <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Resumo</span></h3>
+        <div class="stats">
+          <div class="stat"><strong id="sDays">0</strong><span>Dias</span></div>
+          <div class="stat"><strong id="sActs">0</strong><span>Atividades</span></div>
+        </div>
+        <div class="p-head"><span>Concluídas</span><span id="pTxt">0%</span></div>
+        <div class="p-bar"><div class="p-fill" id="pFill"></div></div>
+        <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg><span>Dias</span></h3>
+        <ul class="d-list" id="dOverview"></ul>
+      </aside>
+    </div>
+  </main>
+  <div class="modal-bg" id="mBg">
+    <div class="modal">
+      <div class="m-head">
+        <h3 id="mTitle">Nova Atividade</h3>
+        <button type="button" class="btn btn-g btn-xs" onclick="closeM()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <form id="aForm" onsubmit="saveAct(event)">
+        <input type="hidden" id="edDay" /><input type="hidden" id="edId" />
+        <div class="f-grid">
+          <div class="field"><label for="aTime">Horário *</label><input type="time" id="aTime" class="in" required /></div>
+          <div class="field">
+            <label for="aCat">Categoria</label>
+            <select id="aCat" class="sel">
+              <option>Passeio</option><option>Restaurante</option><option>Transporte</option>
+              <option>Hospedagem</option><option>Compras</option><option>Evento</option><option>Outro</option>
+            </select>
+          </div>
+          <div class="field span2"><label for="aTitle">Atividade / Local *</label><input type="text" id="aTitle" class="in" required placeholder="Ex: Mirante Dona Marta" /></div>
+          <div class="field span2"><label for="aLoc">Endereço ou Link do Google Maps</label><input type="text" id="aLoc" class="in" placeholder="Ex: Santa Teresa, Rio de Janeiro" /></div>
+          <div class="field span2">
+            <label>Foto do Local</label>
+            <div class="p-box">
+              <div class="p-ctrl">
+                <label class="btn btn-o btn-xs" style="margin:0"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>Escolher Foto</span><input type="file" id="aPhotoF" accept="image/*" style="display:none" onchange="upActPhoto(event)" /></label>
+                <input type="url" id="aPhotoU" class="in" style="flex:1;min-width:165px;padding:.34rem .58rem;font-size:.82rem" placeholder="Ou cole a URL da foto..." oninput="urlActPhoto()" />
+              </div>
+              <div class="prev" id="prevWrap"><img id="prevImg" src="" alt="Prévia" /><button type="button" class="rm-p" onclick="clrPhoto()">Remover</button></div>
+            </div>
+          </div>
+          <div class="field span2"><label for="aNotes">Observações</label><textarea id="aNotes" class="ta" rows="3" placeholder="Dicas, ingressos, horários..."></textarea></div>
+        </div>
+        <div class="m-foot">
+          <button type="button" class="btn btn-o" onclick="closeM()">Cancelar</button>
+          <button type="submit" class="btn btn-p">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="lb" id="lb" onclick="this.classList.remove('open')">
+    <img id="lbImg" src="" alt="Foto ampliada" /><p id="lbTxt"></p>
+  </div>
+
+  <script>
+    const KEY='roteiro_iv_v5';
+    const WIN_KEY='ROTEIRO_STATE_V5:';
+    const DEF_COVER='https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=900&q=65';
+    const $=id=>document.getElementById(id);
+
+    const IC={
+      Passeio:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 22h18"/><path d="M6 18v-7M10 18v-7M14 18v-7M18 18v-7"/><path d="M12 2L2 7v2h20V7L12 2z"/></svg>',
+      Restaurante:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3v7"/></svg>',
+      Transporte:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L16 10l-2.2-2.3A2.5 2.5 0 0 0 12 7H5l-2.8 5.9V17h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>',
+      Hospedagem:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/></svg>',
+      Compras:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+      Evento:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>',
+      Outro:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+      ext:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>',
+      ed:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+      rm:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+      zm:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>'
+    };
+
+    const defData=()=>({
+      title:'Meu Roteiro de Viagem',
+      startDate:'',
+      endDate:'',
+      cover:DEF_COVER,
+      notes:'',
+      activeDay:0,
+      allDays:false,
+      pres:false,
+      days:[{id:'d_1',date:'',activities:[]}]
+    });
+
+    let st=defData(),mPhoto='',openActs={},quotaWarned=false;
+    const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const fmtBR=iso=>{if(!iso)return'';const[y,m,d]=iso.split('-');return y&&m&&d?`${d}/${m}/${y}`:iso};
+    const fmtSh=iso=>{if(!iso)return'';const[,m,d]=iso.split('-');return d&&m?`${d}/${m}`:''};
+    const toDate=iso=>{const[y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d)};
+    const toISO=dt=>`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+    const addD=(iso,n)=>{if(!iso)return'';const t=toDate(iso);t.setDate(t.getDate()+n);return toISO(t)};
+    const clampDay=()=>{if(!Array.isArray(st.days)||!st.days.length)st.days=[{id:'d_'+Date.now(),date:'',activities:[]}];st.activeDay=Math.max(0,Math.min(Number(st.activeDay)||0,st.days.length-1))};
+
+    function writeBackup(obj){
+      try{window.name=WIN_KEY+encodeURIComponent(JSON.stringify(obj))}catch{}
+    }
+
+    function readBackup(){
+      try{
+        if(typeof window.name==='string'&&window.name.startsWith(WIN_KEY)){
+          const p=JSON.parse(decodeURIComponent(window.name.slice(WIN_KEY.length)));
+          if(p&&Array.isArray(p.days)&&p.days.length)return p;
+        }
+      }catch{}
+      return null;
+    }
+
+    function persist(){
+      writeBackup(st);
+      try{localStorage.setItem(KEY,JSON.stringify(st));quotaWarned=false}
+      catch{
+        try{
+          const compact={...st,days:st.days.map(d=>({...d,activities:d.activities.map(a=>({...a,photo:a.photo&&a.photo.startsWith('data:')?'':a.photo}))}))};
+          localStorage.setItem(KEY,JSON.stringify(compact));
+          if(!quotaWarned){quotaWarned=true;alert('Espaço de armazenamento interno cheio: fotos enviadas do celular podem não ficar salvas ao recarregar. Prefira links curtos ou fotos menores.')}
+        }catch{}
+      }
+    }
+
+    function load(){
+      let loaded=null;
+      try{const r=localStorage.getItem(KEY);if(r)loaded=JSON.parse(r)}catch{}
+      const bkp=readBackup();
+      if(bkp){
+        if(!loaded)loaded=bkp;
+        else{
+          const bActs=bkp.days.reduce((s,d)=>s+(d.activities?d.activities.length:0),0);
+          const lActs=loaded.days?loaded.days.reduce((s,d)=>s+(d.activities?d.activities.length:0),0):0;
+          if(bActs>lActs||bkp.days.length>(loaded.days?loaded.days.length:0))loaded=bkp;
+        }
+      }
+      if(loaded&&Array.isArray(loaded.days)&&loaded.days.length){
+        st={...defData(),...loaded,cover:loaded.cover||DEF_COVER,days:loaded.days};
+      }
+      clampDay();persist();render()
+    }
+
+    function commit(){clampDay();persist();render()}
+    function saveMeta(){st.title=$('tripTitle').value;st.notes=$('tripNotes').value;clampDay();persist();updDates();renderTabs();renderSide()}
+
+    function onDatesChange(){
+      let s=$('startDate').value,e=$('endDate').value;
+      if(s&&e&&e<s){e=s;$('endDate').value=e}
+      st.startDate=s;st.endDate=e;
+      if(s&&e){
+        const diff=Math.min(Math.max(Math.round((toDate(e)-toDate(s))/86400000)+1,1),90);
+        const old=st.days;
+        st.days=Array.from({length:diff},(_,i)=>old[i]?{...old[i],date:addD(s,i)}:{id:'d_'+Date.now()+'_'+i,date:addD(s,i),activities:[]});
+      }else if(s){
+        st.days.forEach((d,i)=>d.date=addD(s,i));
+      }
+      commit()
+    }
+
+    function toggleUrl(){$('urlBox').classList.toggle('open')}
+    function setUrl(){const u=$('urlIn').value.trim();if(!u)return;st.cover=u;$('urlBox').classList.remove('open');commit()}
+    function upCover(ev){const f=ev.target.files[0];if(f)comp(f,640,.48,u=>{st.cover=u;commit()})}
+    function comp(f,mw,q,cb){const r=new FileReader();r.onload=ev=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');let w=im.width,h=im.height;if(w>mw){h=Math.round(h*mw/w);w=mw}c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);cb(c.toDataURL('image/jpeg',q))};im.src=ev.target.result};r.readAsDataURL(f)}
+
+    function addDay(){const i=st.days.length;st.days.push({id:'d_'+Date.now()+'_'+i,date:st.startDate?addD(st.startDate,i):'',activities:[]});st.activeDay=i;st.allDays=false;commit()}
+    function rmDay(i){if(st.days.length<=1)return alert('Mantenha pelo menos 1 dia.');if(!confirm(`Excluir Dia ${i+1}?`))return;st.days.splice(i,1);if(st.activeDay>=st.days.length)st.activeDay=st.days.length-1;commit()}
+    function updDayDate(i,v){if(!st.days[i])return;st.days[i].date=v;commit()}
+    function selDay(i){st.activeDay=i;st.allDays=false;commit()}
+
+    function openM(dIdx,aId=null){
+      clampDay();const safeIdx=Math.max(0,Math.min(Number(dIdx)||0,st.days.length-1));
+      $('edDay').value=safeIdx;$('edId').value=aId||'';$('aPhotoF').value='';
+      if(aId){const a=st.days[safeIdx].activities.find(x=>x.id===aId);if(!a)return;$('mTitle').textContent='Editar Atividade';$('aTime').value=a.time||'10:00';$('aCat').value=a.category||'Passeio';$('aTitle').value=a.title||'';$('aLoc').value=a.location||'';$('aNotes').value=a.notes||'';mPhoto=a.photo||'';$('aPhotoU').value=mPhoto.startsWith('http')?mPhoto:''}
+      else{$('mTitle').textContent='Nova Atividade';$('aForm').reset();$('aTime').value='10:00';mPhoto=''}
+      renderPrev();$('mBg').classList.add('open')
+    }
+    function closeM(){$('mBg').classList.remove('open')}
+    function upActPhoto(ev){const f=ev.target.files[0];if(f)comp(f,480,.45,u=>{mPhoto=u;$('aPhotoU').value='';renderPrev()})}
+    function urlActPhoto(){mPhoto=$('aPhotoU').value.trim();renderPrev()}
+    function clrPhoto(){mPhoto='';$('aPhotoF').value='';$('aPhotoU').value='';renderPrev()}
+    function renderPrev(){$('prevImg').src=mPhoto||'';$('prevWrap').classList.toggle('open',!!mPhoto)}
+
+    function saveAct(ev){
+      ev.preventDefault();clampDay();
+      const dIdx=parseInt($('edDay').value,10);
+      if(isNaN(dIdx)||!st.days[dIdx])return;
+      const aId=$('edId').value,list=st.days[dIdx].activities,prev=aId?list.find(x=>x.id===aId):null;
+      const item={id:aId||('a_'+Date.now()+'_'+Math.random().toString(36).slice(2,6)),time:$('aTime').value||'10:00',category:$('aCat').value,title:$('aTitle').value.trim(),location:$('aLoc').value.trim(),photo:mPhoto,notes:$('aNotes').value.trim(),done:prev?!!prev.done:false};
+      if(aId){const ix=list.findIndex(x=>x.id===aId);if(ix>-1)list[ix]=item;else list.push(item)}
+      else list.push(item);
+      list.sort((a,b)=>String(a.time).localeCompare(String(b.time)));
+      st.activeDay=dIdx;closeM();commit()
+    }
+    function togDone(ev,dIdx,aId){ev.stopPropagation();const d=st.days[dIdx];if(!d)return;const a=d.activities.find(x=>x.id===aId);if(!a)return;a.done=!a.done;commit()}
+    function delAct(ev,dIdx,aId){ev.stopPropagation();const d=st.days[dIdx];if(!d)return;if(!confirm('Remover atividade?'))return;d.activities=d.activities.filter(x=>x.id!==aId);delete openActs[aId];commit()}
+    function togDetails(aId){openActs[aId]=!openActs[aId];renderItin()}
+    function togglePres(){st.pres=!st.pres;if(st.pres)st.allDays=true;commit()}
+    function toggleAll(){st.allDays=!st.allDays;commit()}
+    function openLb(ev,src,cap){ev.stopPropagation();$('lbImg').src=src;$('lbTxt').textContent=cap;$('lb').classList.add('open')}
+
+    function updDates(){
+      const ds=st.days.map(d=>d.date).filter(Boolean).sort();
+      if(ds.length){const a=fmtBR(ds[0]),b=fmtBR(ds[ds.length-1]),t=a===b?a:`${a} a ${b}`;$('chipTxt').textContent=`${t} • ${st.days.length} ${st.days.length===1?'dia':'dias'}`;$('dateHint').textContent=`Período: ${t}`}
+      else{$('chipTxt').textContent=`${st.days.length} ${st.days.length===1?'dia':'dias'} de viagem`;$('dateHint').textContent='Escolha ida e volta para preencher os dias'}
+    }
+
+    function render(){
+      clampDay();
+      document.body.classList.toggle('pres',!!st.pres);
+      $('presBtn').lastElementChild.textContent=st.pres?'Editar Roteiro':'Modo Apresentação';
+      $('allBtn').lastElementChild.textContent=st.allDays?'Dia a Dia':'Ver Todos os Dias';
+      $('tripTitle').value=st.title||'';$('startDate').value=st.startDate||'';$('endDate').value=st.endDate||'';$('tripNotes').value=st.notes||'';
+      $('coverImg').src=st.cover||DEF_COVER;
+      updDates();renderTabs();renderItin();renderSide()
+    }
+
+    function renderTabs(){
+      const t=$('tabs');
+      if(st.allDays){t.innerHTML='';return}
+      t.innerHTML=st.days.map((d,i)=>`<button type="button" class="tab ${i===st.activeDay?'active':''}" onclick="selDay(${i})"><span>Dia ${i+1}</span><small>${fmtSh(d.date)?fmtSh(d.date)+' • ':''}${d.activities.length} ativ.</small></button>`).join('')
+    }
+
+    function renderItin(){
+      const idxs=st.allDays?st.days.map((_,i)=>i):[st.activeDay];
+      $('itinerary').innerHTML=idxs.map(dIdx=>{
+        const d=st.days[dIdx];if(!d)return'';
+        const acts=!d.activities.length?`<div class="empty">Sem atividades neste dia.<br/><br/><button type="button" class="btn btn-p edit-only" onclick="openM(${dIdx})">+ Adicionar Atividade</button></div>`
+        :d.activities.map(a=>{
+          const href=a.location?(a.location.startsWith('http')?a.location:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.location)}`):'';
+          const sTitle=esc(a.title).replace(/'/g,"\\'"),sPhoto=String(a.photo||'').replace(/'/g,"\\'");
+          const hasExtra=Boolean(a.location||a.notes);
+          const isOpen=!!openActs[a.id];
+          return `<article class="act ${a.done?'done':''} ${isOpen?'open':''}" onclick="togDetails('${a.id}')"><div class="t-col"><span class="t-hr">${esc(a.time)}</span><span class="t-cat">${IC[a.category]||IC.Outro}<span>${esc(a.category)}</span></span></div><div class="act-b"><div class="act-m"><div class="act-top"><input type="checkbox" class="act-ck" ${a.done?'checked':''} onclick="event.stopPropagation()" onchange="togDone(event,${dIdx},'${a.id}')"/><h4 class="act-t">${esc(a.title)}</h4></div>${hasExtra?`<div class="act-tip">${isOpen?'Clique para ocultar detalhes':'Clique para ver link e descrição'}</div>`:''}<div class="act-details" onclick="event.stopPropagation()">${a.location?`<a class="act-loc" href="${href}" target="_blank" rel="noopener">${IC.Outro}<span>${esc(a.location)}</span>${IC.ext}</a>`:''}${a.notes?`<p class="act-n">${esc(a.notes)}</p>`:''}</div><div class="act-btns edit-only" onclick="event.stopPropagation()"><button type="button" class="btn btn-o btn-xs" onclick="openM(${dIdx},'${a.id}')">${IC.ed}<span>Editar</span></button><button type="button" class="btn btn-d btn-xs" onclick="delAct(event,${dIdx},'${a.id}')">${IC.rm}<span>Excluir</span></button></div></div>${a.photo?`<div class="photo" onclick="openLb(event,'${sPhoto}','${sTitle}')"><img src="${a.photo}" alt="${esc(a.title)}" loading="lazy"/><span class="zoom">${IC.zm}<span>Ampliar</span></span></div>`:''}</div></article>`
+        }).join('');
+        return `<section class="day-card"><div class="day-head"><div class="day-l"><span class="day-tag">DIA ${dIdx+1}</span><input type="date" class="day-date" value="${d.date||''}" onchange="updDayDate(${dIdx},this.value)"/></div><div class="edit-only" style="display:flex;gap:.35rem"><button type="button" class="btn btn-p btn-xs" onclick="openM(${dIdx})">+ Atividade</button><button type="button" class="btn btn-d btn-xs" onclick="rmDay(${dIdx})">Remover</button></div></div><div class="timeline">${acts}</div></section>`
+      }).join('')
+    }
+
+    function renderSide(){
+      let tot=0,dn=0;st.days.forEach(d=>{tot+=d.activities.length;dn+=d.activities.filter(a=>a.done).length});
+      $('sDays').textContent=st.days.length;$('sActs').textContent=tot;
+      const p=tot?Math.round(dn*100/tot):0;$('pTxt').textContent=`${p}%`;$('pFill').style.width=`${p}%`;
+      $('dOverview').innerHTML=st.days.map((d,i)=>{const dt=fmtSh(d.date);return `<li onclick="selDay(${i})"><span><strong>Dia ${i+1}</strong>${dt?` (${dt})`:''}</span><strong>${d.activities.length}</strong></li>`}).join('')
+    }
+
+    function expJSON(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(st,null,2)],{type:'application/json'}));a.download=`${(st.title||'roteiro').toLowerCase().replace(/[^a-z0-9]+/g,'-')}.json`;a.click()}
+    function impJSON(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev2=>{try{const d=JSON.parse(ev2.target.result);if(Array.isArray(d.days)&&d.days.length){st={...defData(),...d,cover:d.cover||DEF_COVER};commit()}else alert('JSON inválido.')}catch{alert('Erro ao importar.')}};r.readAsText(f)}
+
+    load();
+  </script>
+</body>
+</html>
